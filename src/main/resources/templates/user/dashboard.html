@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1 th:text="'Welcome, ' + ${me.fullName}">Welcome</h1><p class="muted">Shipper dashboard</p></div>
+        <a class="btn btn-primary" th:href="@{/user/shipments/new}">+ New Shipment Request</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="value" th:text="${stats.total}">0</div><div class="label">My shipments</div></div>
+        <div class="stat"><div class="value" th:text="${stats.open}">0</div><div class="label">Waiting for quotations</div></div>
+        <div class="stat"><div class="value" th:text="${stats.pendingQuotes}">0</div><div class="label">Quotations to review</div></div>
+        <div class="stat"><div class="value" th:text="${stats.active}">0</div><div class="label">Booked / on the road</div></div>
+        <div class="stat"><div class="value" th:text="${stats.delivered}">0</div><div class="label">Delivered</div></div>
+    </div>
+
+    <div class="card">
+        <h2>Recent shipments</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <tr><th>Title</th><th>Route</th><th>Weight</th><th>Pickup date</th><th>Status</th><th></th></tr>
+                <tr th:each="s : ${recent}">
+                    <td th:text="${s.title}">title</td>
+                    <td th:text="${s.route}">route</td>
+                    <td th:text="${#numbers.formatDecimal(s.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">kg</td>
+                    <td th:text="${#temporals.format(s.pickupDate, 'dd MMM yyyy')}">date</td>
+                    <td><span th:replace="~{fragments/layout :: badge(${s.status})}"></span></td>
+                    <td><a th:href="@{/user/shipments/{id}(id=${s.id})}">Open</a></td>
+                </tr>
+                <tr th:if="${recent.isEmpty()}"><td colspan="6" class="empty">You have not created any shipment yet.
+                    <a th:href="@{/user/shipments/new}">Create your first one</a></td></tr>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

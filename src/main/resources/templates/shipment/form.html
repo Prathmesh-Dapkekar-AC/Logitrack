@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${formTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="card" style="max-width:820px;margin:auto">
+        <h1 th:text="${formTitle}">Shipment</h1>
+        <form th:action="@{${formAction}}" th:object="${shipmentForm}" method="post" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</span>
+            </div>
+            <div class="form-grid">
+                <div class="field full" th:if="${adminMode}" th:classappend="${#fields.hasErrors('ownerId')} ? 'has-error'">
+                    <label>Shipper</label>
+                    <select th:field="*{ownerId}">
+                        <option value="">-- select shipper --</option>
+                        <option th:each="u : ${shippers}" th:value="${u.id}"
+                                th:text="${u.fullName} + ' (' + ${u.companyName} + ')'">shipper</option>
+                    </select>
+                </div>
+                <div class="field full" th:classappend="${#fields.hasErrors('title')} ? 'has-error'">
+                    <label>Title / cargo description</label>
+                    <input type="text" th:field="*{title}" placeholder="e.g. Engineering components">
+                    <span class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('cargoType')} ? 'has-error'">
+                    <label>Cargo type</label>
+                    <select th:field="*{cargoType}">
+                        <option value="">-- select --</option>
+                        <option th:each="c : ${ {'General goods','Machinery / Components','Electronics','FMCG','Furniture','Agricultural produce','Construction material'} }"
+                                th:value="${c}" th:text="${c}">cargo</option>
+                    </select>
+                    <span class="error" th:if="${#fields.hasErrors('cargoType')}" th:errors="*{cargoType}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('pickupDate')} ? 'has-error'">
+                    <label>Pickup date</label>
+                    <input type="date" th:field="*{pickupDate}">
+                    <span class="error" th:if="${#fields.hasErrors('pickupDate')}" th:errors="*{pickupDate}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('weightKg')} ? 'has-error'">
+                    <label>Total weight (kg)</label>
+                    <input type="number" step="0.1" th:field="*{weightKg}">
+                    <span class="error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('quantity')} ? 'has-error'">
+                    <label>Quantity (packages)</label>
+                    <input type="number" th:field="*{quantity}">
+                    <span class="error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('pickupCity')} ? 'has-error'">
+                    <label>Pickup city</label>
+                    <input type="text" th:field="*{pickupCity}">
+                    <span class="error" th:if="${#fields.hasErrors('pickupCity')}" th:errors="*{pickupCity}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('dropCity')} ? 'has-error'">
+                    <label>Drop city</label>
+                    <input type="text" th:field="*{dropCity}">
+                    <span class="error" th:if="${#fields.hasErrors('dropCity')}" th:errors="*{dropCity}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('pickupAddress')} ? 'has-error'">
+                    <label>Pickup address</label>
+                    <input type="text" th:field="*{pickupAddress}">
+                    <span class="error" th:if="${#fields.hasErrors('pickupAddress')}" th:errors="*{pickupAddress}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('dropAddress')} ? 'has-error'">
+                    <label>Drop address</label>
+                    <input type="text" th:field="*{dropAddress}">
+                    <span class="error" th:if="${#fields.hasErrors('dropAddress')}" th:errors="*{dropAddress}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('budget')} ? 'has-error'">
+                    <label>Expected budget (₹, optional)</label>
+                    <input type="number" step="1" th:field="*{budget}">
+                    <span class="error" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></span>
+                </div>
+            </div>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <a class="btn" th:href="${adminMode} ? @{/admin/shipments} : @{/user/shipments}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,39 @@
+package com.logitrack.dto;
+
+import com.logitrack.enums.Role;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+@Data
+public class SignUpForm {
+
+	@NotBlank(message = "Full name is required!")
+	@Size(min = 3, max = 60, message = "Name must be 3 to 60 characters")
+	private String fullName;
+
+	@NotBlank(message = "Email is required!")
+	@Email(message = "Enter a valid email!")
+	private String email;
+
+	@NotBlank(message = "Password is required!")
+	@Size(min = 6, max = 20, message = "Password must be 6 to 20 characters")
+	private String password;
+
+	@NotBlank(message = "Phone is required!")
+	@Pattern(regexp = "\\d{10}", message = "Phone must be 10 digits")
+	private String phone;
+
+	@Size(max = 80, message = "Company name is too long")
+	private String companyName;
+
+	@NotBlank(message = "City is required!")
+	private String city;
+
+	@NotNull(message = "Select account type!")
+	private Role role;
+}

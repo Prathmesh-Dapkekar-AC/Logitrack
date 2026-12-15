@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Users</h1>
+        <a class="btn btn-primary" th:href="@{/admin/users/add}">+ Add New User</a>
+    </div>
+
+    <form class="search-bar" th:action="@{/admin/users}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search name, email, company, city">
+        <select name="role">
+            <option value="">All roles</option>
+            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${r == role}">role</option>
+        </select>
+        <button class="btn btn-navy" type="submit">Search</button>
+        <a class="btn" th:href="@{/admin/users}">Clear</a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <tr><th>User ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Company</th><th>City</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id}">1</td>
+                <td th:text="${u.fullName}">name</td>
+                <td th:text="${u.email}">email</td>
+                <td th:text="${u.phone}">phone</td>
+                <td th:text="${u.companyName}">company</td>
+                <td th:text="${u.city}">city</td>
+                <td th:text="${u.role.label}">role</td>
+                <td><span class="badge" th:classappend="${u.status} ? 'b-ACCEPTED' : 'b-REJECTED'"
+                          th:text="${u.status} ? 'Active' : 'Inactive'">Active</span></td>
+                <td class="actions">
+                    <a th:href="@{/admin/users/edit/{id}(id=${u.id})}">Edit</a>
+                    <a th:if="${u.status}" th:href="@{/admin/users/delete/{id}(id=${u.id})}"
+                       onclick="return confirm('Deactivate this user?')">Delete</a>
+                    <a th:unless="${u.status}" th:href="@{/admin/users/activate/{id}(id=${u.id})}">Activate</a>
+                </td>
+            </tr>
+            <tr th:if="${users.isEmpty()}"><td colspan="9" class="empty">No users found</td></tr>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

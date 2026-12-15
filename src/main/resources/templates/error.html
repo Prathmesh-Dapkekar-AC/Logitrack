@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container narrow">
+    <div class="card" style="text-align:center">
+        <h1 th:text="${status != null} ? 'Error ' + ${status} : 'Error'">Error</h1>
+        <p th:text="${message != null} ? ${message} : 'The page you requested could not be shown.'">message</p>
+        <a class="btn btn-navy" th:href="@{/dashboard}" th:if="${me != null}">Back to dashboard</a>
+        <a class="btn btn-navy" th:href="@{/}" th:if="${me == null}">Home</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

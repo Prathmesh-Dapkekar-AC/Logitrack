@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | LogiTrack'">LogiTrack</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-mark.svg}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- ===== top navigation (changes with the role) ===== -->
+<header th:fragment="navbar" class="navbar">
+    <a class="brand" th:href="@{/}">
+        <img th:src="@{/images/logo-mark.svg}" alt="LogiTrack logo">
+        <span>Logi<b>Track</b></span>
+    </a>
+
+    <nav class="nav-links" th:if="${me != null}">
+        <th:block th:if="${me.admin}">
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/admin/shipments}">Shipments</a>
+            <a th:href="@{/invoices}">Invoices</a>
+        </th:block>
+        <th:block th:if="${me.shipper}">
+            <a th:href="@{/user/dashboard}">Dashboard</a>
+            <a th:href="@{/user/shipments}">My Shipments</a>
+            <a th:href="@{/user/shipments/new}">New Shipment</a>
+            <a th:href="@{/invoices}">Invoices</a>
+        </th:block>
+        <th:block th:if="${me.transporter}">
+            <a th:href="@{/transporter/dashboard}">Dashboard</a>
+            <a th:href="@{/transporter/requests}">Open Requests</a>
+            <a th:href="@{/transporter/quotations}">My Quotations</a>
+            <a th:href="@{/transporter/bookings}">Bookings</a>
+            <a th:href="@{/invoices}">Invoices</a>
+        </th:block>
+    </nav>
+
+    <div class="nav-user" th:if="${me != null}">
+        <span class="who" th:text="${me.fullName}">Name</span>
+        <span class="role-chip" th:text="${me.role.label}">Role</span>
+        <a class="btn btn-sm btn-light" th:href="@{/logout}">Logout</a>
+    </div>
+    <div class="nav-user" th:if="${me == null}">
+        <a class="btn btn-sm btn-light" th:href="@{/login}">Login</a>
+        <a class="btn btn-sm btn-primary" th:href="@{/signup}">Sign up</a>
+    </div>
+</header>
+
+<!-- ===== flash messages after redirect ===== -->
+<div th:fragment="flash">
+    <div class="alert alert-success" th:if="${msg}" th:text="${msg}">message</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">error</div>
+</div>
+
+<!-- ===== status badge ===== -->
+<span th:fragment="badge(status)" class="badge" th:classappend="'b-' + ${status}" th:text="${status}">STATUS</span>
+
+<footer th:fragment="footer" class="footer">
+    &copy; 2026 LogiTrack
+</footer>
+
+</body>
+</html>

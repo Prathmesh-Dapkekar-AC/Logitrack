@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1 th:text="'Welcome, ' + ${me.fullName}">Welcome</h1><p class="muted">Transport owner dashboard</p></div>
+        <a class="btn btn-primary" th:href="@{/transporter/requests}">Browse open requests</a>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="value" th:text="${stats.openRequests}">0</div><div class="label">Open requests on platform</div></div>
+        <div class="stat"><div class="value" th:text="${stats.pendingQuotes}">0</div><div class="label">My quotations pending</div></div>
+        <div class="stat"><div class="value" th:text="${stats.toDispatch}">0</div><div class="label">Bookings to dispatch</div></div>
+        <div class="stat"><div class="value" th:text="${stats.onRoad}">0</div><div class="label">On the road</div></div>
+        <div class="stat"><div class="value" th:text="${stats.delivered}">0</div><div class="label">Delivered</div></div>
+        <div class="stat"><div class="value" th:text="'₹' + ${#numbers.formatDecimal(stats.earned, 1, 'COMMA', 0, 'POINT')}">0</div><div class="label">Invoiced</div></div>
+    </div>
+
+    <div class="row">
+        <div class="card">
+            <h2>Active bookings</h2>
+            <table class="table">
+                <tr><th>Route</th><th>Status</th><th></th></tr>
+                <tr th:each="b : ${activeBookings}">
+                    <td th:text="${b.shipment.route}">route</td>
+                    <td><span th:replace="~{fragments/layout :: badge(${b.status})}"></span></td>
+                    <td><a th:href="@{/transporter/bookings/{id}(id=${b.id})}">Manage</a></td>
+                </tr>
+                <tr th:if="${activeBookings.isEmpty()}"><td colspan="3" class="empty">No active bookings</td></tr>
+            </table>
+        </div>
+        <div class="card">
+            <h2>Latest open requests</h2>
+            <table class="table">
+                <tr><th>Route</th><th>Weight</th><th></th></tr>
+                <tr th:each="s : ${requests}">
+                    <td><b th:text="${s.route}">route</b><br><span class="muted small" th:text="${s.title}">title</span></td>
+                    <td th:text="${#numbers.formatDecimal(s.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">kg</td>
+                    <td><a th:href="@{/transporter/requests/{id}(id=${s.id})}">Quote</a></td>
+                </tr>
+                <tr th:if="${requests.isEmpty()}"><td colspan="3" class="empty">No open requests right now</td></tr>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<section class="hero">
+    <img th:src="@{/images/logo-mark.svg}" alt="LogiTrack">
+    <h1>LogiTrack</h1>
+    <p>Post your load, compare quotations from transport owners, book the best one and follow
+       your shipment until it is delivered.</p>
+    <a class="btn btn-primary" th:if="${me == null}" th:href="@{/signup}">Get started</a>
+    <a class="btn btn-light" th:if="${me == null}" th:href="@{/login}">Login</a>
+    <a class="btn btn-primary" th:if="${me != null}" th:href="@{/dashboard}">Go to my dashboard</a>
+</section>
+
+<main class="container">
+    <h2>How it works</h2>
+    <div class="steps">
+        <div class="step"><div class="n">1</div><b>Create shipment</b><p class="muted small">Shipper enters cargo, pickup and drop details.</p></div>
+        <div class="step"><div class="n">2</div><b>Get quotations</b><p class="muted small">Transport owners send their price and delivery days.</p></div>
+        <div class="step"><div class="n">3</div><b>Compare &amp; accept</b><p class="muted small">Pick the best quote; a booking is created.</p></div>
+        <div class="step"><div class="n">4</div><b>Dispatch</b><p class="muted small">Vehicle and driver are assigned.</p></div>
+        <div class="step"><div class="n">5</div><b>Track</b><p class="muted small">Follow your shipment on the way.</p></div>
+        <div class="step"><div class="n">6</div><b>Deliver &amp; invoice</b><p class="muted small">Delivery is confirmed and an invoice is generated.</p></div>
+    </div>
+</main>
+
+<section class="home-footer">
+    <div class="cols">
+        <div>
+            <h3>About LogiTrack</h3>
+            <p>LogiTrack is a simple logistics platform that connects shippers with transport owners.
+               Post a load, compare quotations, book the best offer and follow your shipment until it is delivered.</p>
+        </div>
+        <div>
+            <h3>Contact us</h3>
+            <p>Email: support@logitrack.com</p>
+            <p>Phone: +91 98765 43210</p>
+            <p>Address: LogiTrack Office, Pune, Maharashtra, India</p>
+            <p>Hours: Monday to Saturday, 9:00 am to 6:00 pm</p>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

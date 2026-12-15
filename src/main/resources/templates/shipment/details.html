@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${me.admin} ? 'Shipment #' + ${shipment.id} : 'Shipment')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="page-head">
+        <div>
+            <h1><span th:text="(${me.admin} ? '#' + ${shipment.id} + ' ' : '') + ${shipment.title}">title</span>
+                <span th:replace="~{fragments/layout :: badge(${shipment.status})}"></span></h1>
+            <p class="muted" th:text="${shipment.route}">route</p>
+        </div>
+        <div th:if="${shipment.status.name() == 'OPEN'}">
+            <a class="btn btn-danger" th:if="${me.shipper}" th:href="@{/user/shipments/cancel/{id}(id=${shipment.id})}"
+               onclick="return confirm('Cancel this shipment request?')">Cancel request</a>
+            <a class="btn btn-outline" th:if="${me.admin}" th:href="@{/admin/shipments/edit/{id}(id=${shipment.id})}">Edit</a>
+        </div>
+    </div>
+
+    <!-- ===== shipment details ===== -->
+    <div class="card">
+        <h2>Shipment details</h2>
+        <div class="details">
+            <div><span>Shipper</span><b th:text="${shipment.owner.fullName} + ' - ' + ${shipment.owner.companyName}">owner</b></div>
+            <div><span>Cargo type</span><b th:text="${shipment.cargoType}">cargo</b></div>
+            <div><span>Weight</span><b th:text="${#numbers.formatDecimal(shipment.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">kg</b></div>
+            <div><span>Quantity</span><b th:text="${shipment.quantity} + ' packages'">qty</b></div>
+            <div><span>Pickup</span><b th:text="${shipment.pickupAddress} + ', ' + ${shipment.pickupCity}">pickup</b></div>
+            <div><span>Drop</span><b th:text="${shipment.dropAddress} + ', ' + ${shipment.dropCity}">drop</b></div>
+            <div><span>Pickup date</span><b th:text="${#temporals.format(shipment.pickupDate, 'dd MMM yyyy')}">date</b></div>
+            <div><span>Budget</span><b th:text="${shipment.budget != null} ? '₹' + ${#numbers.formatDecimal(shipment.budget, 1, 'COMMA', 0, 'POINT')} : '-'">budget</b></div>
+        </div>
+    </div>
+
+    <!-- ===== quotation comparison ===== -->
+    <div class="card">
+        <h2>Quotations <span class="muted small" th:text="'(' + ${quotations.size()} + ' received, lowest price first)'"></span></h2>
+        <p class="muted" th:if="${quotations.isEmpty() and shipment.status.name() == 'OPEN'}">
+            No quotations yet. Transport owners will see this request and send their prices here.</p>
+        <p class="muted" th:if="${quotations.isEmpty() and shipment.status.name() != 'OPEN'}">No quotations.</p>
+        <div class="table-wrap" th:unless="${quotations.isEmpty()}">
+            <table class="table">
+                <tr><th>Transport owner</th><th class="num">Price</th><th>Delivery in</th><th>Vehicle</th><th>Remarks</th><th>Status</th><th></th></tr>
+                <tr th:each="q : ${quotations}" th:classappend="${q.status.name() == 'ACCEPTED'} ? 'best'">
+                    <td><b th:text="${q.transporter.companyName}">company</b><br>
+                        <span class="muted small" th:text="${q.transporter.fullName} + ', ' + ${q.transporter.city}">name</span></td>
+                    <td class="num"><b th:text="'₹' + ${#numbers.formatDecimal(q.price, 1, 'COMMA', 0, 'POINT')}">price</b>
+                        <span class="tag tag-low" th:if="${q.id == lowestId}">LOWEST</span></td>
+                    <td><span th:text="${q.estimatedDays} + ' day(s)'">days</span>
+                        <span class="tag tag-fast" th:if="${q.id == fastestId}">FASTEST</span></td>
+                    <td th:text="${q.vehicleType}">vehicle</td>
+                    <td class="small" th:text="${q.remarks}">remarks</td>
+                    <td><span th:replace="~{fragments/layout :: badge(${q.status})}"></span></td>
+                    <td>
+                        <form th:if="${me.shipper and shipment.status.name() == 'OPEN' and q.status.name() == 'PENDING'}"
+                              th:action="@{/user/quotations/{id}/accept(id=${q.id})}" method="post" class="inline-form"
+                              onsubmit="return confirm('Accept this quotation? All other quotations will be rejected.')">
+                            <button class="btn btn-sm btn-primary" type="submit">Accept</button>
+                        </form>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== booking & dispatch ===== -->
+    <div class="card" th:if="${booking != null}">
+        <h2>Booking &amp; dispatch <span th:replace="~{fragments/layout :: badge(${booking.status})}"></span></h2>
+        <div class="details">
+            <div th:if="${me.admin}"><span>Booking no.</span><b th:text="${booking.bookingNumber}">no</b></div>
+            <div><span>Transport owner</span><b th:text="${booking.transporter.companyName}">company</b></div>
+            <div><span>Contact</span><b th:text="${booking.transporter.phone}">phone</b></div>
+            <div><span>Agreed price</span><b th:text="'₹' + ${#numbers.formatDecimal(booking.agreedPrice, 1, 'COMMA', 0, 'POINT')}">price</b></div>
+            <th:block th:if="${booking.vehicleNumber != null}">
+                <div><span>Vehicle</span><b th:text="${booking.vehicleNumber} + ' (' + ${booking.vehicleType} + ')'">vehicle</b></div>
+                <div><span>Capacity</span><b th:text="${#numbers.formatDecimal(booking.vehicleCapacityKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">cap</b></div>
+                <div><span>Driver</span><b th:text="${booking.driverName} + ' - ' + ${booking.driverPhone}">driver</b></div>
+                <div><span>Dispatched on</span><b th:text="${#temporals.format(booking.dispatchedOn, 'dd MMM yyyy, hh:mm a')}">date</b></div>
+            </th:block>
+        </div>
+        <p class="muted" th:if="${booking.vehicleNumber == null}">Waiting for the transport owner to assign a vehicle and driver.</p>
+    </div>
+
+    <!-- ===== tracking ===== -->
+    <div class="card" th:if="${booking != null}">
+        <h2>Shipment tracking</h2>
+        <div th:replace="~{fragments/tracking :: tracker}"></div>
+    </div>
+
+    <!-- ===== delivery & invoice ===== -->
+    <div class="card" th:if="${booking != null and booking.status.name() == 'DELIVERED'}">
+        <h2>Delivery confirmation</h2>
+        <div class="details">
+            <div><span>Received by</span><b th:text="${booking.receiverName}">name</b></div>
+            <div><span>Delivered quantity</span><b th:text="${booking.deliveredQuantity} + ' of ' + ${shipment.quantity}">qty</b></div>
+            <div><span>Delivered on</span><b th:text="${#temporals.format(booking.deliveredOn, 'dd MMM yyyy, hh:mm a')}">date</b></div>
+            <div><span>Remarks</span><b th:text="${booking.deliveryRemarks != null and !booking.deliveryRemarks.isBlank()} ? ${booking.deliveryRemarks} : '-'">remarks</b></div>
+        </div>
+        <p th:if="${invoice != null}" style="margin-top:16px">
+            <a class="btn btn-navy" th:href="@{/invoices/{id}(id=${invoice.id})}">View invoice</a>
+        </p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bookings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head"><h1>My Bookings</h1></div>
+    <div class="table-wrap">
+        <table class="table">
+            <tr><th>Route</th><th>Shipper</th><th>Weight</th><th class="num">Price</th><th>Vehicle</th><th>Status</th><th></th></tr>
+            <tr th:each="b : ${bookings}">
+                <td th:text="${b.shipment.route}">route</td>
+                <td th:text="${b.shipment.owner.companyName}">shipper</td>
+                <td th:text="${#numbers.formatDecimal(b.shipment.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">kg</td>
+                <td class="num" th:text="'₹' + ${#numbers.formatDecimal(b.agreedPrice, 1, 'COMMA', 0, 'POINT')}">price</td>
+                <td th:text="${b.vehicleNumber != null} ? ${b.vehicleNumber} : '-'">vehicle</td>
+                <td><span th:replace="~{fragments/layout :: badge(${b.status})}"></span></td>
+                <td><a class="btn btn-sm btn-navy" th:href="@{/transporter/bookings/{id}(id=${b.id})}">Manage</a></td>
+            </tr>
+            <tr th:if="${bookings.isEmpty()}"><td colspan="8" class="empty">No bookings yet. Bookings appear here when a shipper accepts your quotation.</td></tr>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

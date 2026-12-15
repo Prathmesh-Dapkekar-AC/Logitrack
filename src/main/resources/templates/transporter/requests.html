@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Open Requests')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div><h1>Open shipment requests</h1><p class="muted">Send your quotation to win the booking</p></div>
+    </div>
+
+    <form class="search-bar" th:action="@{/transporter/requests}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search city, cargo, title">
+        <button class="btn btn-navy" type="submit">Search</button>
+        <a class="btn" th:href="@{/transporter/requests}">Clear</a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <tr><th>Route</th><th>Cargo</th><th>Weight</th><th>Qty</th><th>Pickup date</th><th>Shipper</th><th>Budget</th><th></th></tr>
+            <tr th:each="s : ${shipments}">
+                <td><b th:text="${s.route}">route</b><br><span class="muted small" th:text="${s.title}">title</span></td>
+                <td th:text="${s.cargoType}">cargo</td>
+                <td th:text="${#numbers.formatDecimal(s.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">kg</td>
+                <td th:text="${s.quantity}">qty</td>
+                <td th:text="${#temporals.format(s.pickupDate, 'dd MMM yyyy')}">date</td>
+                <td th:text="${s.owner.companyName}">company</td>
+                <td th:text="${s.budget != null} ? '₹' + ${#numbers.formatDecimal(s.budget, 1, 'COMMA', 0, 'POINT')} : '-'">budget</td>
+                <td>
+                    <a th:if="${!quotedIds.contains(s.id)}" class="btn btn-sm btn-primary"
+                       th:href="@{/transporter/requests/{id}(id=${s.id})}">Send quote</a>
+                    <span th:if="${quotedIds.contains(s.id)}" class="badge b-ACCEPTED">Quoted</span>
+                </td>
+            </tr>
+            <tr th:if="${shipments.isEmpty()}"><td colspan="9" class="empty">No open requests found</td></tr>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

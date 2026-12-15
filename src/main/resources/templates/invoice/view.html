@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${invoice.invoiceNumber})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="invoice">
+        <div class="no-print" style="text-align:right;margin-bottom:12px">
+            <form th:if="${me.shipper and invoice.paymentStatus.name() == 'UNPAID'}" th:action="@{/invoices/{id}/pay(id=${invoice.id})}"
+                  method="post" class="inline-form" onsubmit="return confirm('Mark this invoice as paid?')">
+                <button class="btn btn-success" type="submit">Mark as paid</button>
+            </form>
+            <button class="btn btn-navy" onclick="window.print()">Print</button>
+            <a class="btn" th:href="@{/invoices}">All invoices</a>
+        </div>
+
+        <div class="card">
+            <div class="invoice-head">
+                <div class="brand-inv"><img th:src="@{/images/logo-mark.svg}" alt=""><span>Logi<b>Track</b></span></div>
+                <div style="text-align:right">
+                    <h2 style="border:none;margin:0;padding:0">TAX INVOICE</h2>
+                    <div th:text="${invoice.invoiceNumber}">no</div>
+                    <div class="muted small" th:text="'Date: ' + ${#temporals.format(invoice.issuedOn, 'dd MMM yyyy')}">date</div>
+                    <span th:replace="~{fragments/layout :: badge(${invoice.paymentStatus})}"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div style="flex:1">
+                    <span class="muted small">BILLED BY (transport owner)</span><br>
+                    <b th:text="${invoice.booking.transporter.companyName}">company</b><br>
+                    <span th:text="${invoice.booking.transporter.fullName}">name</span><br>
+                    <span th:text="${invoice.booking.transporter.city}">city</span> &middot;
+                    <span th:text="${invoice.booking.transporter.phone}">phone</span>
+                </div>
+                <div style="flex:1">
+                    <span class="muted small">BILLED TO (shipper)</span><br>
+                    <b th:text="${invoice.booking.shipment.owner.companyName}">company</b><br>
+                    <span th:text="${invoice.booking.shipment.owner.fullName}">name</span><br>
+                    <span th:text="${invoice.booking.shipment.owner.city}">city</span> &middot;
+                    <span th:text="${invoice.booking.shipment.owner.email}">email</span>
+                </div>
+            </div>
+
+            <table class="table" style="margin-top:20px">
+                <tr><th>Description</th><th th:if="${me.admin}">Booking</th><th>Vehicle</th><th class="num">Amount</th></tr>
+                <tr>
+                    <td>
+                        <b th:text="'Shipment: ' + ${invoice.booking.shipment.route}">shipment</b><br>
+                        <span class="muted small" th:text="${invoice.booking.shipment.title} + ', ' + ${#numbers.formatDecimal(invoice.booking.shipment.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg, delivered ' + ${invoice.booking.deliveredQuantity} + ' pkgs'">desc</span>
+                    </td>
+                    <td th:if="${me.admin}" th:text="${invoice.booking.bookingNumber}">bk</td>
+                    <td th:text="${invoice.booking.vehicleNumber}">veh</td>
+                    <td class="num" th:text="'₹' + ${#numbers.formatDecimal(invoice.amount, 1, 'COMMA', 2, 'POINT')}">amt</td>
+                </tr>
+            </table>
+
+            <table class="totals">
+                <tr><td>Shipment charges</td><td class="num" th:text="'₹' + ${#numbers.formatDecimal(invoice.amount, 1, 'COMMA', 2, 'POINT')}">a</td></tr>
+                <tr><td th:text="'GST @ ' + ${#numbers.formatDecimal(invoice.taxPercent, 1, 0)} + '%'">GST</td>
+                    <td class="num" th:text="'₹' + ${#numbers.formatDecimal(invoice.taxAmount, 1, 'COMMA', 2, 'POINT')}">t</td></tr>
+                <tr class="grand"><td>Total</td><td class="num" th:text="'₹' + ${#numbers.formatDecimal(invoice.totalAmount, 1, 'COMMA', 2, 'POINT')}">total</td></tr>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

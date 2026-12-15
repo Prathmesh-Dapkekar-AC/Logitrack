@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access denied')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container narrow">
+    <div class="card" style="text-align:center">
+        <h1>403 &ndash; Access denied</h1>
+        <p th:text="${message != null} ? ${message} : 'You do not have permission to open this page.'">message</p>
+        <a class="btn btn-navy" th:href="@{/dashboard}">Back to my dashboard</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

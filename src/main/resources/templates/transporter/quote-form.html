@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Send Quotation')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="page-head">
+        <div><h1 th:text="'Quotation for ' + ${shipment.route}">Quote</h1>
+            <p class="muted" th:text="${quoteCount} + ' quotation(s) already received for this request'">count</p></div>
+        <a class="btn" th:href="@{/transporter/requests}">Back to requests</a>
+    </div>
+
+    <div class="row">
+        <div class="card">
+            <h2>Shipment</h2>
+            <div class="details">
+                <div><span>Title</span><b th:text="${shipment.title}">title</b></div>
+                <div><span>Cargo</span><b th:text="${shipment.cargoType}">cargo</b></div>
+                <div><span>Weight</span><b th:text="${#numbers.formatDecimal(shipment.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg'">kg</b></div>
+                <div><span>Quantity</span><b th:text="${shipment.quantity}">qty</b></div>
+                <div><span>Pickup</span><b th:text="${shipment.pickupAddress} + ', ' + ${shipment.pickupCity}">p</b></div>
+                <div><span>Drop</span><b th:text="${shipment.dropAddress} + ', ' + ${shipment.dropCity}">d</b></div>
+                <div><span>Pickup date</span><b th:text="${#temporals.format(shipment.pickupDate, 'dd MMM yyyy')}">date</b></div>
+                <div><span>Shipper</span><b th:text="${shipment.owner.fullName} + (${shipment.owner.companyName} != null and ${!shipment.owner.companyName.isBlank()} ? ' - ' + ${shipment.owner.companyName} : '')">shipper</b></div>
+                <div><span>Budget</span><b th:text="${shipment.budget != null} ? '₹' + ${#numbers.formatDecimal(shipment.budget, 1, 'COMMA', 0, 'POINT')} : 'Not given'">b</b></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Your quotation</h2>
+            <div th:if="${alreadyQuoted}" class="alert alert-info">
+                You already quoted
+                <b th:text="'₹' + ${#numbers.formatDecimal(myQuote.price, 1, 'COMMA', 0, 'POINT')}">price</b>
+                for <span th:text="${myQuote.estimatedDays}">2</span> day(s).
+                Status: <span th:replace="~{fragments/layout :: badge(${myQuote.status})}"></span>
+            </div>
+            <form th:unless="${alreadyQuoted}" th:action="@{/transporter/requests/{id}(id=${shipment.id})}"
+                  th:object="${quotationForm}" method="post" novalidate>
+                <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                    <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</span>
+                </div>
+                <div class="form-grid">
+                    <div class="field" th:classappend="${#fields.hasErrors('price')} ? 'has-error'">
+                        <label>Price (₹)</label>
+                        <input type="number" step="1" th:field="*{price}">
+                        <span class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                    </div>
+                    <div class="field" th:classappend="${#fields.hasErrors('estimatedDays')} ? 'has-error'">
+                        <label>Delivery in (days)</label>
+                        <input type="number" th:field="*{estimatedDays}">
+                        <span class="error" th:if="${#fields.hasErrors('estimatedDays')}" th:errors="*{estimatedDays}"></span>
+                    </div>
+                    <div class="field full" th:classappend="${#fields.hasErrors('vehicleType')} ? 'has-error'">
+                        <label>Vehicle type</label>
+                        <select th:field="*{vehicleType}">
+                            <option value="">-- select --</option>
+                            <option th:each="v : ${ {'Mini truck (2 T)','Pickup (3.5 T)','Truck (10 T)','Truck (16 T)','Trailer (25 T)','Container (32 ft)'} }"
+                                    th:value="${v}" th:text="${v}">v</option>
+                        </select>
+                        <span class="error" th:if="${#fields.hasErrors('vehicleType')}" th:errors="*{vehicleType}"></span>
+                    </div>
+                    <div class="field full" th:classappend="${#fields.hasErrors('remarks')} ? 'has-error'">
+                        <label>Remarks (optional)</label>
+                        <textarea rows="3" th:field="*{remarks}" placeholder="e.g. includes loading, GPS-enabled truck"></textarea>
+                        <span class="error" th:if="${#fields.hasErrors('remarks')}" th:errors="*{remarks}"></span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Send quotation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

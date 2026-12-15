@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Quotations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head"><h1>My Quotations</h1></div>
+    <div class="table-wrap">
+        <table class="table">
+            <tr><th>Sent on</th><th>Shipment</th><th>Route</th><th class="num">Price</th><th>Days</th><th>Vehicle</th><th>Status</th></tr>
+            <tr th:each="q : ${quotations}" th:classappend="${q.status.name() == 'ACCEPTED'} ? 'best'">
+                <td th:text="${#temporals.format(q.createdOn, 'dd MMM yyyy')}">date</td>
+                <td th:text="${q.shipment.title}">title</td>
+                <td th:text="${q.shipment.route}">route</td>
+                <td class="num" th:text="'₹' + ${#numbers.formatDecimal(q.price, 1, 'COMMA', 0, 'POINT')}">price</td>
+                <td th:text="${q.estimatedDays}">days</td>
+                <td th:text="${q.vehicleType}">vehicle</td>
+                <td><span th:replace="~{fragments/layout :: badge(${q.status})}"></span></td>
+            </tr>
+            <tr th:if="${quotations.isEmpty()}"><td colspan="7" class="empty">You have not sent any quotation yet.
+                <a th:href="@{/transporter/requests}">Browse open requests</a></td></tr>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div class="card auth-card">
+        <div class="logo"><img th:src="@{/images/logo-mark.svg}" alt=""></div>
+        <h1 style="text-align:center">Login to LogiTrack</h1>
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <form th:action="@{/login}" th:object="${loginForm}" method="post" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</span>
+            </div>
+            <div class="field" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+                <label for="email">Email</label>
+                <input type="email" th:field="*{email}" id="email" placeholder="you@example.com">
+                <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+            <div class="field" style="margin-top:12px" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+                <label for="password">Password</label>
+                <input type="password" th:field="*{password}" id="password">
+                <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
+            </div>
+        </form>
+        <p class="muted small" style="text-align:center">New here? <a th:href="@{/signup}">Create an account</a></p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

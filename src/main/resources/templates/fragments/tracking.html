@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Shipment journey shown as connected nodes (no maps).
+  green = reached, orange = next checkpoint, grey = pending
+-->
+<div th:fragment="tracker" class="tracker-wrap">
+    <p class="muted" th:if="${checkpoints == null or checkpoints.isEmpty()}">
+        Tracking starts once the transport owner dispatches the vehicle.
+    </p>
+    <div class="tracker" th:unless="${checkpoints == null or checkpoints.isEmpty()}">
+        <div class="node" th:each="cp, st : ${checkpoints}"
+             th:classappend="${cp.reached} ? 'done' : (${cp.id == nextCheckpointId} ? 'current' : '')">
+            <div class="dot" th:text="${cp.reached} ? '✓' : ${st.count}">1</div>
+            <div class="node-label">
+                <b th:text="${cp.name}">Picked up</b>
+                <span th:text="${cp.location}">Pune</span>
+                <small th:if="${cp.reachedAt}" th:text="${#temporals.format(cp.reachedAt, 'dd MMM, hh:mm a')}">time</small>
+                <small class="muted" th:unless="${cp.reached}">pending</small>
+                <em th:if="${cp.remarks}" th:text="${cp.remarks}">remarks</em>
+            </div>
+        </div>
+        <div class="node" th:classappend="${booking.status.name() == 'DELIVERED'} ? 'done delivered' : ''">
+            <div class="dot" th:text="${booking.status.name() == 'DELIVERED'} ? '✓' : '⚑'">F</div>
+            <div class="node-label">
+                <b>Delivered</b>
+                <span th:text="${booking.shipment.dropCity}">City</span>
+                <small th:if="${booking.deliveredOn}" th:text="${#temporals.format(booking.deliveredOn, 'dd MMM, hh:mm a')}">time</small>
+                <small class="muted" th:unless="${booking.deliveredOn}">awaiting confirmation</small>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

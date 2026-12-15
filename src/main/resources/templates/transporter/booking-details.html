@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Booking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <div>
+            <h1><span th:text="${me.admin} ? 'Booking ' + ${booking.bookingNumber} : 'Booking'">Booking</span>
+                <span th:replace="~{fragments/layout :: badge(${booking.status})}"></span></h1>
+            <p class="muted" th:text="${shipment.title} + ' · ' + ${shipment.route}">route</p>
+        </div>
+        <a class="btn" th:href="@{/transporter/bookings}">All bookings</a>
+    </div>
+
+    <div class="card">
+        <h2>Shipment &amp; shipper</h2>
+        <div class="details">
+            <div><span>Shipper</span><b th:text="${shipment.owner.companyName} + ' (' + ${shipment.owner.fullName} + ')'">s</b></div>
+            <div><span>Shipper phone</span><b th:text="${shipment.owner.phone}">p</b></div>
+            <div><span>Weight / Qty</span><b th:text="${#numbers.formatDecimal(shipment.weightKg, 1, 'COMMA', 0, 'POINT')} + ' kg / ' + ${shipment.quantity} + ' pkgs'">w</b></div>
+            <div><span>Agreed price</span><b th:text="'₹' + ${#numbers.formatDecimal(booking.agreedPrice, 1, 'COMMA', 0, 'POINT')}">price</b></div>
+            <div><span>Pickup</span><b th:text="${shipment.pickupAddress} + ', ' + ${shipment.pickupCity}">p</b></div>
+            <div><span>Drop</span><b th:text="${shipment.dropAddress} + ', ' + ${shipment.dropCity}">d</b></div>
+            <div><span>Pickup date</span><b th:text="${#temporals.format(shipment.pickupDate, 'dd MMM yyyy')}">date</b></div>
+            <th:block th:if="${booking.vehicleNumber != null}">
+                <div><span>Vehicle</span><b th:text="${booking.vehicleNumber} + ' (' + ${booking.vehicleType} + ')'">v</b></div>
+                <div><span>Driver</span><b th:text="${booking.driverName} + ' - ' + ${booking.driverPhone}">d</b></div>
+            </th:block>
+        </div>
+    </div>
+
+    <!-- ===== step 1 : dispatch ===== -->
+    <div class="card" th:if="${booking.status.name() == 'CONFIRMED'}">
+        <h2>Dispatch: assign vehicle &amp; driver</h2>
+        <form th:action="@{/transporter/bookings/{id}/dispatch(id=${booking.id})}" th:object="${dispatchForm}" method="post" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</span>
+            </div>
+            <div class="form-grid">
+                <div class="field" th:classappend="${#fields.hasErrors('vehicleNumber')} ? 'has-error'">
+                    <label>Vehicle number</label>
+                    <input type="text" th:field="*{vehicleNumber}" placeholder="MH 12 AB 1234">
+                    <span class="error" th:if="${#fields.hasErrors('vehicleNumber')}" th:errors="*{vehicleNumber}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('vehicleType')} ? 'has-error'">
+                    <label>Vehicle type</label>
+                    <input type="text" th:field="*{vehicleType}" placeholder="Truck (10 T)">
+                    <span class="error" th:if="${#fields.hasErrors('vehicleType')}" th:errors="*{vehicleType}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('vehicleCapacityKg')} ? 'has-error'">
+                    <label>Vehicle capacity (kg)</label>
+                    <input type="number" step="1" th:field="*{vehicleCapacityKg}">
+                    <span class="error" th:if="${#fields.hasErrors('vehicleCapacityKg')}" th:errors="*{vehicleCapacityKg}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('driverName')} ? 'has-error'">
+                    <label>Driver name</label>
+                    <input type="text" th:field="*{driverName}">
+                    <span class="error" th:if="${#fields.hasErrors('driverName')}" th:errors="*{driverName}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('driverPhone')} ? 'has-error'">
+                    <label>Driver phone</label>
+                    <input type="text" th:field="*{driverPhone}">
+                    <span class="error" th:if="${#fields.hasErrors('driverPhone')}" th:errors="*{driverPhone}"></span>
+                </div>
+            </div>
+            <p class="muted small">Tracking steps: Picked up &rarr; In transit &rarr; Arrived at destination &rarr; Delivered.</p>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Dispatch shipment</button></div>
+        </form>
+    </div>
+
+    <!-- ===== step 2 : tracking ===== -->
+    <div class="card" th:if="${booking.status.name() != 'CONFIRMED'}">
+        <h2>Shipment tracking</h2>
+        <div th:replace="~{fragments/tracking :: tracker}"></div>
+
+        <table class="table" style="margin-top:16px" th:if="${booking.status.name() == 'DISPATCHED'}">
+            <tr><th>#</th><th>Checkpoint</th><th>Location</th><th>Status</th><th>Update</th></tr>
+            <tr th:each="cp : ${checkpoints}">
+                <td th:text="${cp.sequenceNo}">1</td>
+                <td th:text="${cp.name}">name</td>
+                <td th:text="${cp.location}">loc</td>
+                <td>
+                    <span class="badge b-DELIVERED" th:if="${cp.reached}">Reached</span>
+                    <span class="badge b-PENDING" th:unless="${cp.reached}">Pending</span>
+                </td>
+                <td>
+                    <form th:if="${cp.id == nextCheckpointId}" th:action="@{/transporter/checkpoints/{id}/reach(id=${cp.id})}"
+                          method="post" class="inline-form">
+                        <input type="hidden" name="bookingId" th:value="${booking.id}">
+                        <input type="text" name="remarks" placeholder="remarks (optional)" maxlength="255">
+                        <button class="btn btn-sm btn-success" type="submit">Mark reached</button>
+                    </form>
+                    <span class="small muted" th:if="${cp.reached}" th:text="${#temporals.format(cp.reachedAt, 'dd MMM, hh:mm a')}"></span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ===== step 3 : delivery confirmation ===== -->
+    <div class="card" th:if="${booking.status.name() == 'DISPATCHED'}">
+        <h2>Delivery confirmation</h2>
+        <p class="muted" th:unless="${allReached}">Available after the vehicle reaches the final checkpoint.</p>
+        <form th:if="${allReached}" th:action="@{/transporter/bookings/{id}/deliver(id=${booking.id})}"
+              th:object="${deliveryForm}" method="post" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <span th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</span>
+            </div>
+            <div class="form-grid">
+                <div class="field" th:classappend="${#fields.hasErrors('receiverName')} ? 'has-error'">
+                    <label>Receiver name</label>
+                    <input type="text" th:field="*{receiverName}">
+                    <span class="error" th:if="${#fields.hasErrors('receiverName')}" th:errors="*{receiverName}"></span>
+                </div>
+                <div class="field" th:classappend="${#fields.hasErrors('deliveredQuantity')} ? 'has-error'">
+                    <label th:text="'Delivered quantity (of ' + ${shipment.quantity} + ')'">Qty</label>
+                    <input type="number" th:field="*{deliveredQuantity}">
+                    <span class="error" th:if="${#fields.hasErrors('deliveredQuantity')}" th:errors="*{deliveredQuantity}"></span>
+                </div>
+                <div class="field full" th:classappend="${#fields.hasErrors('remarks')} ? 'has-error'">
+                    <label>Remarks</label>
+                    <input type="text" th:field="*{remarks}" placeholder="e.g. received in good condition">
+                    <span class="error" th:if="${#fields.hasErrors('remarks')}" th:errors="*{remarks}"></span>
+                </div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Confirm delivery</button></div>
+        </form>
+    </div>
+
+    <div class="card" th:if="${booking.status.name() == 'DELIVERED'}">
+        <h2>Delivered</h2>
+        <div class="details">
+            <div><span>Received by</span><b th:text="${booking.receiverName}">name</b></div>
+            <div><span>Delivered quantity</span><b th:text="${booking.deliveredQuantity} + ' of ' + ${shipment.quantity}">q</b></div>
+            <div><span>Delivered on</span><b th:text="${#temporals.format(booking.deliveredOn, 'dd MMM yyyy, hh:mm a')}">d</b></div>
+        </div>
+        <p th:if="${invoice != null}" style="margin-top:16px">
+            <a class="btn btn-navy" th:href="@{/invoices/{id}(id=${invoice.id})}">View invoice</a>
+        </p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

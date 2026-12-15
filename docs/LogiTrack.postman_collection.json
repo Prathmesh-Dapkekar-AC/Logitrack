@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "LogiTrack - Shipment REST API",
+    "description": "1) Run 'Sign in (shipper)' - the token is saved automatically.\n2) Run the shipment requests (they send Authorization: Bearer {{token}}).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "shipmentId", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ]
+  },
+  "item": [
+    {
+      "name": "Sign in (shipper)",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('token', pm.response.json().token);"
+      ] } } ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"shipper@punecomponents.com\",\n  \"password\": \"user123\"\n}" },
+        "url": "{{baseUrl}}/api/auth/signin"
+      }
+    },
+    {
+      "name": "Sign in - wrong password (401)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"shipper@punecomponents.com\",\n  \"password\": \"wrong\"\n}" },
+        "url": "{{baseUrl}}/api/auth/signin"
+      }
+    },
+    {
+      "name": "List my shipments",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shipments" }
+    },
+    {
+      "name": "Search shipments (keyword + status)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shipments?keyword=pune&status=OPEN" }
+    },
+    {
+      "name": "Get shipment by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shipments/{{shipmentId}}" }
+    },
+    {
+      "name": "Create shipment (201)",
+      "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('201 Created', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('shipmentId', pm.response.json().id);"
+      ] } } ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Auto parts\",\n  \"cargoType\": \"Machinery / Components\",\n  \"weightKg\": 2500,\n  \"quantity\": 50,\n  \"pickupCity\": \"Pune\",\n  \"pickupAddress\": \"Chakan MIDC\",\n  \"dropCity\": \"Chennai\",\n  \"dropAddress\": \"Sriperumbudur\",\n  \"pickupDate\": \"2027-01-10\",\n  \"budget\": 30000\n}" },
+        "url": "{{baseUrl}}/api/shipments"
+      }
+    },
+    {
+      "name": "Create shipment - validation errors (400)",
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"\",\n  \"weightKg\": 0,\n  \"quantity\": 0\n}" },
+        "url": "{{baseUrl}}/api/shipments"
+      }
+    },
+    {
+      "name": "Update shipment",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Auto parts (updated)\",\n  \"cargoType\": \"Machinery / Components\",\n  \"weightKg\": 2800,\n  \"quantity\": 55,\n  \"pickupCity\": \"Pune\",\n  \"pickupAddress\": \"Chakan MIDC\",\n  \"dropCity\": \"Chennai\",\n  \"dropAddress\": \"Sriperumbudur\",\n  \"pickupDate\": \"2027-01-12\",\n  \"budget\": 32000\n}" },
+        "url": "{{baseUrl}}/api/shipments/{{shipmentId}}"
+      }
+    },
+    {
+      "name": "Delete (cancel) shipment",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/shipments/{{shipmentId}}" }
+    },
+    {
+      "name": "Get shipment - not found (404)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/shipments/9999" }
+    },
+    {
+      "name": "List without token (401)",
+      "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/shipments" }
+    }
+  ]
+}
